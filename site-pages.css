@@ -128,3 +128,14 @@
  .foot-talk,.foot-main{grid-template-columns:1fr}
  .foot-cols{justify-content:flex-start;gap:56px}
 }
+
+/* Privacy policy lists, footer legal line, form consent note */
+.story ul.plain{margin:0 0 16px;padding-left:20px;color:#dcdcdc}
+.story ul.plain li{margin:8px 0}
+.story a{color:#ffad45}
+.foot-line{display:flex;justify-content:center;padding-top:22px}
+.foot-line a,.foot-legal a{color:#a8a8a8;font-size:14px;text-decoration:none}
+.foot-line a:hover,.foot-legal a:hover{color:#fff}
+.lead-form .consent{margin:12px 0 0;color:#8a8a8a;font-size:13px;line-height:1.5}
+.lead-form .consent a{color:#ffad45}
+.foot-line{flex-wrap:wrap;gap:8px 12px;color:#5a5a5a;font-size:14px}
