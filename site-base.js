@@ -6,10 +6,10 @@
   window.__PB = src ? new URL(".", src).pathname.replace(/\/$/, "") : "";
 })();
 
-// Seasonal add-on (snowfall, lights, greeting). Remove this block to turn it off.
+// Seasonal add-on (New Year fireworks, confetti, lights, greeting). Remove this block to turn it off.
 (() => {
   const s = document.createElement("script");
-  s.src = (window.__PB || "") + "/christmas.js";
+  s.src = (window.__PB || "") + "/newyear.js";
   s.defer = true;
   document.head.appendChild(s);
 })();
