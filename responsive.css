@@ -71,3 +71,17 @@ a[href*="daniel-reed-copywriter"], a[href*="furry-friends-grooming"] { display: 
 li:has(img[src*="manpho-groups"]),
 section:has(> div a[href*="manpho-media-corp"]), section:has(> div a[href*="archivision-architects"]),
 a[href*="manpho-media-corp"], a[href*="archivision-architects"] { display: none !important; }
+
+/* Relicomp is the only client project and result card left, so centre its project card
+   and show its result card once, standing still, instead of repeating it in a ticker.
+   Delete this block when a second project or result card is added. */
+.framer-1ce5gwv, .framer-1xrpcii > .framer-ytbrlw { display: none !important; }
+@media (min-width: 810px) {
+  .framer-2q54w6 { max-width: 720px; margin-inline: auto !important; }
+}
+.framer-1xrpcii, .framer-ykphda,
+.framer-1dopcsy .framer-zzxq1z, .framer-1dopcsy .framer-136se8, .framer-1dopcsy .framer-11dwxqx { height: auto !important; }
+.framer-ykphda, .framer-1dopcsy .framer-zzxq1z { align-items: center !important; justify-content: center !important; -webkit-mask-image: none !important; mask-image: none !important; }
+.framer-ykphda > ul, .framer-1dopcsy .framer-zzxq1z > ul { display: contents !important; } /* no box, so the ticker script has nothing to move */
+.framer-ykphda > ul > li, .framer-1dopcsy .framer-zzxq1z > ul > li { transform: none !important; }
+.framer-ykphda > ul > li.clone-item, .framer-1dopcsy .framer-zzxq1z > ul > li.clone-item { display: none !important; }
