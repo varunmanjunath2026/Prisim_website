@@ -67,11 +67,6 @@
 /* How Our Services Work: remove the two template projects that had no real page. */
 a[href*="daniel-reed-copywriter"], a[href*="furry-friends-grooming"] { display: none !important; }
 
-/* Manpho Groups removed from the site: logo ticker, results cards, project cards. */
-li:has(img[src*="manpho-groups"]),
-section:has(> div a[href*="manpho-media-corp"]), section:has(> div a[href*="archivision-architects"]),
-a[href*="manpho-media-corp"], a[href*="archivision-architects"] { display: none !important; }
-
 /* Relicomp is the only client project and result card left, so centre its project card
    and show its result card once, standing still, instead of repeating it in a ticker.
    Delete this block when a second project or result card is added. */
