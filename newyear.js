@@ -1,6 +1,7 @@
 // New Year 2027 add-on for the whole site. Everything festive lives in this one file:
 // fireworks and drifting confetti, a string of golden lights along the top, a party hat
-// on the home page heading, and a small greeting with a fireworks on/off switch.
+// on the home page heading, a countdown to midnight on 1 January, and a small greeting
+// with a fireworks on/off switch.
 // It only adds elements outside the page content, so the orange-and-black site is untouched.
 //
 // To switch it off: set ENABLED to false below, or remove the newyear.js line
@@ -76,15 +77,39 @@
     #ny-greet button[aria-pressed="false"] svg{stroke:rgba(255,255,255,.45)}
     #ny-greet .x{width:22px;height:22px;margin-left:2px;border:0;background:none;box-shadow:none;opacity:.6}
     #ny-greet .x svg{width:14px;height:14px}
+    /* countdown to midnight, above the greeting */
+    #ny-count{position:fixed;left:22px;bottom:78px;z-index:2147482000;padding:12px 14px 13px;border-radius:18px;
+      font-family:Inter,"Inter Placeholder",system-ui,sans-serif;color:#fff;text-align:center;
+      background:rgba(10,10,10,.9);border:1px solid rgba(255,153,28,.8);box-shadow:0 8px 24px rgba(0,0,0,.35);
+      -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:ny-glow 2.4s ease-in-out infinite}
+    #ny-count .hd{padding:0 18px;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:9px;
+      font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:${AMBER}}
+    #ny-count .hd .yr{font-weight:900;font-size:1.25em;letter-spacing:.02em;${GOLD_TEXT}}
+    #ny-count .row{display:flex;gap:6px;justify-content:center}
+    #ny-count .u{min-width:48px;padding:7px 4px 6px;border-radius:10px;background:rgba(255,153,28,.12);border:1px solid rgba(255,153,28,.35)}
+    #ny-count .n{display:block;font-weight:800;font-size:22px;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
+    #ny-count .l{display:block;margin-top:4px;font-weight:600;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+    #ny-count .done{padding:2px 20px 0 6px;font-weight:900;font-size:22px;${GOLD_TEXT}}
+    #ny-count .x{all:unset;position:absolute;top:6px;right:8px;cursor:pointer;opacity:.6;width:18px;height:18px;
+      display:flex;align-items:center;justify-content:center}
+    #ny-count .x:hover{opacity:1}
+    #ny-count .x:focus-visible{outline:2px solid ${ORANGE};outline-offset:2px;border-radius:4px}
+    #ny-count .x svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+    @media (max-width:809.98px){
+      #ny-count{left:16px;bottom:66px;padding:10px 11px 11px;border-radius:15px}
+      #ny-count .u{min-width:40px;padding:6px 3px 5px}
+      #ny-count .n{font-size:18px}
+      #ny-count .hd{font-size:11px;margin-bottom:7px}
+    }
     @media (max-width:809.98px){
       #ny-greet{left:16px;bottom:16px}
       #ny-greet .pill{font-size:13px;padding:9px 12px 9px 10px}
       #ny-lights,#ny-lights svg{height:20px}
     }
-    @media (max-width:380px){#ny-greet .pill .long{display:none}}
+    @media (max-width:480px){#ny-greet .pill .long{display:none}}
     @media (prefers-reduced-motion:reduce){
-      #ny-lights .b,#ny-greet .pill,#ny-greet .yr,#ny-splash .in,#ny-splash .yr{animation:none}
-      #ny-greet .yr,#ny-splash .yr{background-position:50% 0}
+      #ny-lights .b,#ny-greet .pill,#ny-greet .yr,#ny-splash .in,#ny-splash .yr,#ny-count,#ny-count .yr,#ny-count .done{animation:none}
+      #ny-greet .yr,#ny-splash .yr,#ny-count .yr,#ny-count .done{background-position:50% 0}
     }
   `;
 
@@ -303,6 +328,45 @@
     return box;
   }
 
+  // ---------- countdown to midnight on 1 January, in the visitor's own time zone ----------
+  // Shows only before midnight. At zero it says "It's 2027!", plays the big 2027 moment, then goes away.
+  // Closing it hides it for the rest of the visit.
+  function buildCountdown(sky) {
+    const target = new Date(Number(YEAR), 0, 1, 0, 0, 0).getTime();
+    if (Date.now() >= target || session.get("prisim-ny-count") === "closed") return null;
+    const box = document.createElement("div");
+    box.id = "ny-count";
+    box.setAttribute("role", "timer");
+    box.setAttribute("aria-label", `Countdown to ${YEAR}`);
+    const unit = (k, label) => `<span class="u"><span class="n" data-k="${k}">00</span><span class="l">${label}</span></span>`;
+    box.innerHTML =
+      `<button type="button" class="x" aria-label="Close countdown"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` +
+      `<div class="hd"><span aria-hidden="true">⏳</span><span>Countdown to <span class="yr">${YEAR}</span></span></div>` +
+      `<div class="row">${unit("d", "Days")}${unit("h", "Hrs")}${unit("m", "Min")}${unit("s", "Sec")}</div>`;
+    const cells = {};
+    box.querySelectorAll("[data-k]").forEach((el) => { cells[el.dataset.k] = el; });
+    const pad = (n) => String(n).padStart(2, "0");
+    let timer = 0;
+    const tick = () => {
+      const left = Math.max(0, target - Date.now());
+      const s = Math.floor(left / 1000);
+      cells.d.textContent = pad(Math.floor(s / 86400));
+      cells.h.textContent = pad(Math.floor((s % 86400) / 3600));
+      cells.m.textContent = pad(Math.floor((s % 3600) / 60));
+      cells.s.textContent = pad(s % 60);
+      if (left > 0) { timer = setTimeout(tick, 1000 - (Date.now() % 1000) + 5); return; }
+      box.querySelector(".hd").remove();
+      box.querySelector(".row").outerHTML = `<div class="done">It's ${YEAR}! 🎉</div>`;
+      showSplash(sky);
+      setTimeout(() => box.remove(), 12000);
+    };
+    box.querySelector(".x").addEventListener("click", () => {
+      clearTimeout(timer); box.remove(); session.set("prisim-ny-count", "closed");
+    });
+    tick();
+    return box;
+  }
+
   // ---------- party hat on the last "e" of "Software" in the home page heading ----------
   // Drawn outside the page content and kept in place over the letter, so the heading itself is untouched.
   function buildHat() {
@@ -376,6 +440,8 @@
     document.body.appendChild(greet);
     if (store.get("prisim-ny-fx") === "off" || reduceMotion) sky.stop(); else sky.start();
     greet.sync();
+    const count = buildCountdown(sky);
+    if (count) document.body.appendChild(count);
 
     // the big 2027 moment plays once per visit, not on every page
     if (session.get("prisim-ny-splash") !== "shown") {
