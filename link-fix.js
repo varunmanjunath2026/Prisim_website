@@ -13,10 +13,7 @@
 
   // The project cards still carry the old template addresses; point them at the real pages.
   const PROJECTS = {
-    "stellar-shots-videography": "tyaara-weddings",
     "razor-sharp-barbershop": "relicomp-elevators",
-   
-    "fernhill-landscapes": "chandana-car-care",
   };
   const projectLink = (href) => {
     const match = href && href.match(/case-studies\/([a-z-]+)/);
